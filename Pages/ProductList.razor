@@ -1,0 +1,121 @@
+@page "/productlist"
+@using FRAPASA_C_shap.Services
+@using FRAPASA_C_shap.Components
+
+@inject AppState App
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Search and Controls -->
+    <div class="mb-8 space-y-4 animate-fade-up">
+        <div class="flex items-center gap-3">
+            <div class="flex-1 relative">
+                <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <path d="M21 21l-4.35-4.35"></path>
+                </svg>
+
+                <input
+                    @bind="searchQuery"
+                    @bind:event="oninput"
+                    type="text"
+                    placeholder="Rechercher des produits..."
+                    class="w-full pl-12 pr-4 py-3 rounded-2xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all" />
+            </div>
+
+            <button @onclick="ToggleFilters" class="p-3 rounded-2xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-purple-500 transition-colors">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 5h18M7 12h10M10 19h4"></path>
+                </svg>
+            </button>
+
+            <div class="flex gap-2 p-1 rounded-2xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+                <button @onclick="SetGrid" class="@GridBtnClass">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="8" height="8"></rect>
+                        <rect x="13" y="3" width="8" height="8"></rect>
+                        <rect x="3" y="13" width="8" height="8"></rect>
+                        <rect x="13" y="13" width="8" height="8"></rect>
+                    </svg>
+                </button>
+
+                <button @onclick="SetList" class="@ListBtnClass">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        @if (showFilters)
+        {
+            <div class="overflow-hidden">
+                <div class="flex flex-wrap gap-2 p-4 rounded-2xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+                    @foreach (var cat in Categories)
+                    {
+                        <button @onclick="() => SelectCategory(cat)" class="@GetCategoryClass(cat)">
+                            @cat
+                        </button>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Products Grid/List -->
+    <div class="@ContainerClass">
+        @if (FilteredProducts.Any())
+        {
+            var idx = 0;
+            @foreach (var product in FilteredProducts)
+            {
+                <ProductCard Product="product" ViewMode="@App.ViewMode" Index="@idx" />
+                idx++;
+            }
+        }
+        else
+        {
+            <div class="text-center py-20 animate-fade-up">
+                <p class="text-gray-500 dark:text-gray-400 text-lg">
+                    Aucun produit trouvé correspondant à vos critères
+                </p>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private bool showFilters = false;
+    private string searchQuery = string.Empty;
+    private string selectedCategory = "Tous";
+
+    private IEnumerable<string> Categories =>
+        new[] { "Tous" }.Concat(App.Products.Select(p => p.Category).Distinct(StringComparer.OrdinalIgnoreCase));
+
+    private IEnumerable<Product> FilteredProducts =>
+        App.Products
+           .Where(p => (string.IsNullOrWhiteSpace(searchQuery) || (p.Name?.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ?? false))
+                       && (selectedCategory == "Tous" || p.Category == selectedCategory));
+
+    private string ContainerClass => App.ViewMode == "grid" ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" : "space-y-4";
+
+    private string GridBtnClass => App.ViewMode == "grid"
+        ? "p-2 rounded-xl transition-colors bg-gradient-to-r from-purple-600 to-pink-600 text-white"
+        : "p-2 rounded-xl transition-colors hover:bg-gray-100 dark:hover:bg-gray-700";
+
+    private string ListBtnClass => App.ViewMode == "list"
+        ? "p-2 rounded-xl transition-colors bg-gradient-to-r from-purple-600 to-pink-600 text-white"
+        : "p-2 rounded-xl transition-colors hover:bg-gray-100 dark:hover:bg-gray-700";
+
+    private string GetCategoryClass(string cat) =>
+        selectedCategory == cat
+            ? "px-4 py-2 rounded-xl font-medium transition-all bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg"
+            : "px-4 py-2 rounded-xl font-medium transition-all bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600";
+
+    private void ToggleFilters() => showFilters = !showFilters;
+
+    private void SelectCategory(string category) => selectedCategory = category;
+
+    private void SetGrid() => App.SetViewMode("grid");
+    private void SetList() => App.SetViewMode("list");
+}

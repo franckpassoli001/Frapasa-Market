@@ -1,0 +1,18 @@
+<head>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<Router AppAssembly="@typeof(Program).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="@routeData" DefaultLayout="@typeof(FRAPASA_C_shap.Pages.Shared.MainLayout)" />
+        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+    </Found>
+
+    <NotFound>
+        <LayoutView Layout="@typeof(FRAPASA_C_shap.Pages.Shared.MainLayout)">
+            <div class="p-10 text-xl text-center">
+                Page introuvable
+            </div>
+        </LayoutView>
+    </NotFound>
+</Router>

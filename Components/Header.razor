@@ -1,0 +1,90 @@
+@inject NavigationManager Nav
+@inject FRAPASA_C_shap.Services.AppState App
+
+<header class="sticky top-0 z-50 backdrop-blur-xl bg-white/80 dark:bg-gray-900/80
+              border-b border-gray-200/50 dark:border-gray-700/50
+              animate-slide-down">
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+
+            <!-- LEFT -->
+            <div class="flex items-center gap-4">
+
+                @if (!IsHome)
+                {
+                    <button @onclick="GoBack"
+                            class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-transform
+                                   hover:scale-110 active:scale-90">
+                        <!-- Arrow Left -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6"
+                             fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M15 19l-7-7 7-7" />
+                        </svg>
+                    </button>
+                }
+
+                <h1 @onclick="GoHome"
+                    class="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600
+                           bg-clip-text text-transparent cursor-pointer
+                           transition-transform hover:scale-105">
+                    Frapasa Market
+                </h1>
+
+            </div>
+
+            <!-- RIGHT -->
+            <div class="flex items-center gap-2">
+
+                <!-- Heart -->
+                <button class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-transform
+                               hover:scale-110 active:scale-90">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6"
+                         fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                </button>
+
+                <!-- Cart -->
+                <button @onclick="GoCart"
+                        class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-transform
+                               hover:scale-110 active:scale-90 relative">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6"
+                         fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 9m12-9l2 9M9 21h6" />
+                    </svg>
+
+                    @if (App.CartCount > 0)
+                    {
+                        <span class="absolute -top-1 -right-1 bg-gradient-to-r from-purple-600 to-pink-600
+                                     text-white text-xs font-bold rounded-full w-5 h-5
+                                     flex items-center justify-center animate-scale-in">
+                            @App.CartCount
+                        </span>
+                    }
+
+                </button>
+
+            </div>
+        </div>
+    </div>
+</header>
+
+@code {
+
+    // Vérifie si la page actuelle est la page d'accueil
+    private bool IsHome => Nav.Uri.EndsWith("/");
+
+    // Navigation vers la page d'accueil
+    private void GoHome() => Nav.NavigateTo("/");
+
+    // Navigation vers la page du panier
+    private void GoCart() => Nav.NavigateTo("/cart");
+
+    // Retour à la page précédente
+    private void GoBack() => Nav.NavigateTo(Nav.Uri, forceLoad: false);
+}

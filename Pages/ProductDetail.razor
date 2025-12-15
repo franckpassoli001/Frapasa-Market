@@ -1,0 +1,188 @@
+@page "/product/{id}"
+@using FRAPASA_C_shap.Services
+@using FRAPASA_C_shap.Components
+
+@inject AppState App
+@inject NavigationManager Nav
+
+@* ProductDetail.razor — conversion fidèle depuis ProductDetail.tsx *@
+
+@if (Product == null)
+{
+    <div class="flex items-center justify-center min-h-screen">
+        <p class="text-gray-500">Product not found</p>
+    </div>
+}
+else
+{
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-up">
+        <div class="grid lg:grid-cols-2 gap-12">
+
+            <!-- Image Section -->
+            <div class="relative rounded-3xl overflow-hidden bg-white dark:bg-gray-800 shadow-2xl">
+                <img src="@Product.Image"
+                     alt="@Product.Name"
+                     class="w-full aspect-square object-cover transition-transform duration-600 scale-100" />
+
+                @if (!string.IsNullOrEmpty(Product.Badge))
+                {
+                    <div class="absolute top-6 left-6 px-4 py-2 rounded-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold shadow-lg animate-slide-in">
+                        @Product.Badge
+                    </div>
+                }
+
+                <button @onclick="ToggleFavorite"
+                        class="absolute top-6 right-6 p-3 rounded-full bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm shadow-lg">
+                    <svg class="w-6 h-6 transition-colors @(IsFavorite ? "fill-red-500 text-red-500" : "text-gray-600")"
+                         viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M4.318 6.318a4.5 4.5 0 016.364 0L12 7.636l1.318-1.318a4.5 4.5 0 116.364 6.364L12 21.682l-7.682-7.682a4.5 4.5 0 010-6.364z" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Details Section -->
+            <div class="space-y-6">
+
+                <div class="animate-fade-up" style="animation-delay:0.2s">
+                    <p class="text-sm text-purple-600 dark:text-purple-400 font-semibold mb-2">
+                        @Product.Category
+                    </p>
+
+                    <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-4">
+                        @Product.Name
+                    </h1>
+
+                    <div class="flex items-center gap-2 mb-6">
+                        <div class="flex items-center gap-1">
+                            @for (int i = 0; i < 5; i++)
+                            {
+                                <svg class="w-5 h-5 @(i < Math.Floor(Product.Rating) ? "fill-yellow-400 text-yellow-400" : "text-gray-300")"
+                                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.83 1.5 8.286L12 18.896l-7.436 4.526 1.5-8.286-6.064-5.83 8.332-1.151z" />
+                                </svg>
+                            }
+                        </div>
+                        <span class="text-lg font-medium text-gray-700 dark:text-gray-300">
+                            @Product.Rating
+                        </span>
+                    </div>
+
+                    <p class="text-5xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mb-6">
+                        @Product.Price.ToString("N0") FCFA
+                    </p>
+
+                    <p class="text-gray-600 dark:text-gray-300 text-lg leading-relaxed">
+                        @Product.Description
+                    </p>
+                </div>
+
+                @* Color Selection *@
+                @if (Product.Colors != null && Product.Colors.Any())
+                {
+                    <div class="space-y-3 animate-fade-up" style="animation-delay:0.3s">
+                        <p class="font-semibold text-gray-900 dark:text-white">Couleur</p>
+                        <div class="flex gap-3">
+                            @foreach (var color in Product.Colors)
+                            {
+                                <button @onclick="() => SelectColor(color)"
+                                        class="w-12 h-12 rounded-full border-4 transition-all @(SelectedColor == color ? "border-purple-600 shadow-lg" : "border-gray-200 dark:border-gray-700")"
+                                        style="background-color:@color">
+                                </button>
+                            }
+                        </div>
+                    </div>
+                }
+
+                @* Size Selection *@
+                @if (Product.Sizes != null && Product.Sizes.Any())
+                {
+                    <div class="space-y-3 animate-fade-up" style="animation-delay:0.4s">
+                        <p class="font-semibold text-gray-900 dark:text-white">Taille</p>
+                        <div class="flex flex-wrap gap-3">
+                            @foreach (var size in Product.Sizes)
+                            {
+                                <button @onclick="() => SelectSize(size)"
+                                        class="px-6 py-3 rounded-xl font-medium transition-all @(SelectedSize == size ? "bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg" : "bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700")">
+                                    @size
+                                </button>
+                            }
+                        </div>
+                    </div>
+                }
+
+                @* Add to Cart Button *@
+                <div class="pt-6 animate-fade-up" style="animation-delay:0.5s">
+                    <button @onclick="HandleAddToCart"
+                            class="w-full py-4 rounded-2xl bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold text-lg shadow-xl hover:shadow-2xl transition-shadow flex items-center justify-center gap-3">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M3 3h2l.4 2M7 13h10l4-8H5.4 M7 13L5.4 5M7 13l-2 9 m13-9l2 9 M9 21a1 1 0 100-2 1 1 0 000 2zm8 0a1 1 0 100-2 1 1 0 000 2" />
+                        </svg>
+                        Ajouter au panier
+                    </button>
+
+                    @if (ShowSuccess)
+                    {
+                        <div class="mt-4 p-4 rounded-2xl bg-green-100 dark:bg-green-900/30 border border-green-500 flex items-center justify-center gap-2 text-green-700 dark:text-green-400 font-medium animate-scale">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                            </svg>
+                            Ajouté au panier avec succès !
+                        </div>
+                    }
+                </div>
+
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public string id { get; set; } = string.Empty;
+
+    private Product? Product;
+    private string? SelectedColor;
+    private string? SelectedSize;
+    private bool ShowSuccess = false;
+
+    private bool IsFavorite => Product != null && App.Favorites.Contains(Product.Id);
+    private bool IsInCart => Product != null && App.Cart.Any(i => i.Id == Product.Id);
+
+    protected override void OnParametersSet()
+    {
+        Product = App.Products.FirstOrDefault(p => p.Id == id);
+        if (Product != null)
+        {
+            SelectedColor ??= Product.Colors?.FirstOrDefault();
+            SelectedSize ??= Product.Sizes?.FirstOrDefault();
+        }
+    }
+
+    private void SelectColor(string color)
+    {
+        SelectedColor = color;
+    }
+
+    private void SelectSize(string size)
+    {
+        SelectedSize = size;
+    }
+
+    private void ToggleFavorite()
+    {
+        if (Product == null) return;
+        App.ToggleFavorite(Product.Id);
+    }
+
+    private async Task HandleAddToCart()
+    {
+        if (Product == null) return;
+        App.AddToCart(Product, SelectedColor, SelectedSize);
+        ShowSuccess = true;
+        StateHasChanged();
+        await Task.Delay(2000);
+        ShowSuccess = false;
+        StateHasChanged();
+    }
+}

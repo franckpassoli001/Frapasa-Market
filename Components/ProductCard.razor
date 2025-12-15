@@ -1,0 +1,115 @@
+@using FRAPASA_C_shap.Services
+@using FRAPASA_C_shap.Components
+
+@inject NavigationManager Nav
+@inject AppState App
+
+<div @onclick="GoToDetail"
+     class="group cursor-pointer rounded-3xl bg-white dark:bg-gray-800 overflow-hidden
+            shadow-lg hover:shadow-2xl transition-all duration-300
+            @(ViewMode == "list" ? "flex" : "")
+            animate-fade-up hover:-translate-y-2 hover:scale-[1.02]">
+
+    <!-- Image -->
+    <div class="relative overflow-hidden @(ViewMode == "list" ? "w-40" : "aspect-square")">
+
+        <img src="@Product.Image"
+             alt="@Product.Name"
+             class="w-full h-full object-cover transition-transform duration-400 hover:scale-110" />
+
+        @if (!string.IsNullOrEmpty(Product.Badge))
+        {
+            <div class="absolute top-4 left-4 px-3 py-1 rounded-full
+                        bg-gradient-to-r from-purple-600 to-pink-600
+                        text-white text-xs font-bold shadow-lg animate-slide-in">
+                @Product.Badge
+            </div>
+        }
+
+        <button @onclick="ToggleFavorite"
+                @onclick:stopPropagation
+                class="absolute top-4 right-4 p-2 rounded-full
+                       bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm shadow-lg">
+
+            <svg class="w-5 h-5 transition-colors @(IsFavorite ? "fill-red-500 text-red-500" : "text-gray-600")"
+                 fill="none" stroke="currentColor" stroke-width="2"
+                 viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M4.318 6.318a4.5 4.5 0 016.364 0L12 7.636l1.318-1.318a4.5 4.5 0 116.364 6.364L12 21.682l-7.682-7.682a4.5 4.5 0 010-6.364z" />
+            </svg>
+        </button>
+
+    </div>
+
+    <!-- Content -->
+    <div class="p-6 flex-1">
+
+        <h3 class="font-semibold text-lg text-gray-900 dark:text-white line-clamp-2 mb-2">
+            @Product.Name
+        </h3>
+
+        <div class="flex items-center gap-1 mb-3">
+            <svg class="w-4 h-4 fill-yellow-400 text-yellow-400" viewBox="0 0 24 24">
+                <path d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.83
+                         1.5 8.286L12 18.896l-7.436 4.526
+                         1.5-8.286-6.064-5.83 8.332-1.151z" />
+            </svg>
+
+            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                @Product.Rating
+            </span>
+        </div>
+
+        <div class="flex items-center justify-between">
+
+            <span class="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600
+                         bg-clip-text text-transparent">
+                @Product.Price.ToString("N0") FCFA
+            </span>
+
+            <button @onclick="AddToCart"
+                    @onclick:stopPropagation
+                    class="p-3 rounded-full bg-gradient-to-r from-purple-600 to-pink-600
+                           text-white shadow-lg hover:shadow-xl
+                           transition-transform @(IsAdding ? "animate-bounce-in" : "")">
+
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"
+                     viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M3 3h2l.4 2M7 13h10l4-8H5.4
+                             M7 13L5.4 5M7 13l-2 9
+                             m13-9l2 9
+                             M9 21a1 1 0 100-2
+                             1 1 0 000 2zm8 0a1 1 0 100-2
+                             1 1 0 000 2" />
+                </svg>
+
+            </button>
+
+        </div>
+    </div>
+</div>
+
+@code {
+
+    [Parameter] public Product Product { get; set; } = default!;
+    [Parameter] public string ViewMode { get; set; } = "grid";
+    [Parameter] public int Index { get; set; }
+
+    private bool IsAdding;
+    private bool IsFavorite => App.Favorites.Contains(Product.Id);
+
+    private void GoToDetail()
+        => Nav.NavigateTo($"/product/{Product.Id}");
+
+    private async Task AddToCart()
+    {
+        IsAdding = true;
+        App.AddToCart(Product);
+        await Task.Delay(600);
+        IsAdding = false;
+    }
+
+    private void ToggleFavorite()
+        => App.ToggleFavorite(Product.Id);
+}
